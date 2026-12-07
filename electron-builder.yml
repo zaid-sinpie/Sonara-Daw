@@ -1,0 +1,39 @@
+appId: com.sonora.daw
+productName: SONORA
+copyright: Copyright © 2026 SONORA Audio Engineering
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: native
+    to: native
+  - from: build/icon.png
+    to: build/icon.png
+fileAssociations:
+  - ext: sonora
+    name: SONORA Project
+    description: SONORA Digital Audio Workstation Project File
+    role: Editor
+win:
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: msi
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+msi:
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: SONORA DAW
+  artifactName: SONORA-${version}-win-${arch}.msi
+portable:
+  artifactName: SONORA-${version}-win-${arch}-portable.exe

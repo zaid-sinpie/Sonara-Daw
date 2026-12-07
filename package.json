@@ -1,0 +1,40 @@
+{
+  "name": "sonora-daw",
+  "version": "1.0.0",
+  "description": "SONORA — Professional Digital Audio Workstation (DAW)",
+  "main": "dist-electron/main/index.cjs",
+  "author": "SONORA Audio Engineering",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && npm run build:electron",
+    "build:electron": "esbuild electron/main/index.ts --bundle --platform=node --format=cjs --outfile=dist-electron/main/index.cjs --external:electron && esbuild electron/preload/index.ts --bundle --platform=node --format=cjs --outfile=dist-electron/preload/index.cjs --external:electron && node -e \"require('fs').copyFileSync('node_modules/sql.js/dist/sql-wasm.wasm','dist-electron/main/sql-wasm.wasm')\"",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "package:dir": "npm run build && electron-builder --win --x64 --dir",
+    "package:msi": "npm run build && electron-builder --win msi --x64",
+    "package:portable": "npm run build && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "lucide-react": "^0.475.0",
+    "sql.js": "^1.12.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.25.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
