@@ -136,17 +136,19 @@ export const PlaylistView: React.FC = () => {
   return (
     <section className="flex-1 flex flex-col bg-[#121419] min-w-0 overflow-hidden">
       {/* Playlist Header Bar */}
-      <div className="h-8 bg-[#171a21] border-b border-[#252a34] px-2 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#cfd4de] mr-2">Playlist / Arrangement</span>
-          <button onClick={() => addTrack('instrument')} className="daw-toolbar-btn text-[10px]">
-            <Plus className="w-3 h-3 text-[#ff6b2b]" /> Inst Track
+      <div className="min-h-8 bg-[#171a21] border-b border-[#252a34] px-2 py-1 flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#cfd4de] mr-1 whitespace-nowrap">
+            Playlist / Arrangement
+          </span>
+          <button onClick={() => addTrack('instrument')} className="daw-toolbar-btn text-[10px] whitespace-nowrap shrink-0">
+            <Plus className="w-3 h-3 text-[#ff6b2b] shrink-0" /> Inst Track
           </button>
-          <button onClick={() => addTrack('audio')} className="daw-toolbar-btn text-[10px]">
-            <Plus className="w-3 h-3 text-[#22d3ee]" /> Audio Track
+          <button onClick={() => addTrack('audio')} className="daw-toolbar-btn text-[10px] whitespace-nowrap shrink-0">
+            <Plus className="w-3 h-3 text-[#22d3ee] shrink-0" /> Audio Track
           </button>
-          <button onClick={() => addTrack('group')} className="daw-toolbar-btn text-[10px]">
-            <Plus className="w-3 h-3 text-[#a855f7]" /> Group
+          <button onClick={() => addTrack('group')} className="daw-toolbar-btn text-[10px] whitespace-nowrap shrink-0">
+            <Plus className="w-3 h-3 text-[#a855f7] shrink-0" /> Group
           </button>
           <button
             onClick={() =>
@@ -157,82 +159,83 @@ export const PlaylistView: React.FC = () => {
                 8
               )
             }
-            className="daw-toolbar-btn text-[10px]"
+            className="daw-toolbar-btn text-[10px] whitespace-nowrap shrink-0"
             title="Add Master Volume Automation Clip"
           >
-            <Sliders className="w-3 h-3 text-[#10b981]" /> + Automation
+            <Sliders className="w-3 h-3 text-[#10b981] shrink-0" /> + Automation
           </button>
         </div>
-
-        {/* Selected Clip Quick Inspector */}
-        {selectedClip && (
-          <div className="flex items-center gap-2 text-[10px] text-[#cfd4de]">
-            <span className="font-semibold text-[#ff8c5a] truncate max-w-[130px]">{selectedClip.name}</span>
-            {selectedClip.type === 'audio' && (
-              <>
-                <label className="flex items-center gap-1">
-                  Gain
-                  <input
-                    type="range"
-                    min={0}
-                    max={2}
-                    step={0.05}
-                    value={selectedClip.gain ?? 1}
-                    onChange={(e) => updateClip(selectedClip.id, { gain: Number(e.target.value) })}
-                    className="w-14 accent-[#ff6b2b]"
-                  />
-                </label>
-                <label className="flex items-center gap-1">
-                  Pitch
-                  <input
-                    type="number"
-                    min={-24}
-                    max={24}
-                    value={selectedClip.pitchSemitones ?? 0}
-                    onChange={(e) => updateClip(selectedClip.id, { pitchSemitones: Number(e.target.value) })}
-                    className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
-                  />
-                </label>
-                <label className="flex items-center gap-1">
-                  FadeIn
-                  <input
-                    type="number"
-                    min={0}
-                    max={8}
-                    step={0.25}
-                    value={selectedClip.fadeInBeats ?? 0}
-                    onChange={(e) => updateClip(selectedClip.id, { fadeInBeats: Number(e.target.value) })}
-                    className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
-                  />
-                </label>
-                <label className="flex items-center gap-1">
-                  FadeOut
-                  <input
-                    type="number"
-                    min={0}
-                    max={8}
-                    step={0.25}
-                    value={selectedClip.fadeOutBeats ?? 0}
-                    onChange={(e) => updateClip(selectedClip.id, { fadeOutBeats: Number(e.target.value) })}
-                    className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
-                  />
-                </label>
-                <button
-                  onClick={() => updateClip(selectedClip.id, { reverse: !selectedClip.reverse })}
-                  className={`daw-toolbar-btn text-[10px] ${selectedClip.reverse ? 'active' : ''}`}
-                >
-                  Rev
-                </button>
-              </>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Selected Clip Quick Inspector */}
+      {selectedClip && (
+        <div className="bg-[#13161d] border-b border-[#252a34] px-2 py-1 flex flex-wrap items-center gap-2 text-[10px] text-[#cfd4de]">
+          <span className="font-semibold text-[#ff8c5a] truncate max-w-[140px]">Clip: {selectedClip.name}</span>
+          <span className="text-[9px] uppercase px-1 py-0.5 rounded bg-[#1d222d] text-[#9aa2b1]">{selectedClip.type}</span>
+          {selectedClip.type === 'audio' && (
+            <>
+              <label className="flex items-center gap-1 whitespace-nowrap">
+                Gain
+                <input
+                  type="range"
+                  min={0}
+                  max={2}
+                  step={0.05}
+                  value={selectedClip.gain ?? 1}
+                  onChange={(e) => updateClip(selectedClip.id, { gain: Number(e.target.value) })}
+                  className="w-14 accent-[#ff6b2b]"
+                />
+              </label>
+              <label className="flex items-center gap-1 whitespace-nowrap">
+                Pitch
+                <input
+                  type="number"
+                  min={-24}
+                  max={24}
+                  value={selectedClip.pitchSemitones ?? 0}
+                  onChange={(e) => updateClip(selectedClip.id, { pitchSemitones: Number(e.target.value) })}
+                  className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
+                />
+              </label>
+              <label className="flex items-center gap-1 whitespace-nowrap">
+                FadeIn
+                <input
+                  type="number"
+                  min={0}
+                  max={8}
+                  step={0.25}
+                  value={selectedClip.fadeInBeats ?? 0}
+                  onChange={(e) => updateClip(selectedClip.id, { fadeInBeats: Number(e.target.value) })}
+                  className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
+                />
+              </label>
+              <label className="flex items-center gap-1 whitespace-nowrap">
+                FadeOut
+                <input
+                  type="number"
+                  min={0}
+                  max={8}
+                  step={0.25}
+                  value={selectedClip.fadeOutBeats ?? 0}
+                  onChange={(e) => updateClip(selectedClip.id, { fadeOutBeats: Number(e.target.value) })}
+                  className="w-10 bg-[#0d0f13] border border-[#2a303c] rounded px-1"
+                />
+              </label>
+              <button
+                onClick={() => updateClip(selectedClip.id, { reverse: !selectedClip.reverse })}
+                className={`daw-toolbar-btn text-[10px] ${selectedClip.reverse ? 'active' : ''}`}
+              >
+                Rev
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Main Split: Track Headers + Scrollable Timeline */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Track Headers */}
-        <div className="w-56 shrink-0 bg-[#15181f] border-r border-[#252a34] overflow-y-auto">
+        <div className="w-48 shrink-0 bg-[#15181f] border-r border-[#252a34] overflow-y-auto">
           <div className="h-7 border-b border-[#252a34] px-2 flex items-center justify-between text-[10px] text-[#656d7c]">
             <span>TRACKS</span>
             <span>M / S / ARM</span>
@@ -498,7 +501,7 @@ export const PlaylistView: React.FC = () => {
             {/* Playhead Cursor */}
             <div
               style={{ left: playheadBeat * zoomX }}
-              className="absolute top-0 bottom-0 w-[2px] bg-[#ff6b2b] pointer-events-none z-30 shadow-[0_0_8px_#ff6b2b]"
+              className="absolute top-0 bottom-0 w-[2px] bg-[#ff6b2b] pointer-events-none z-20 shadow-[0_0_8px_#ff6b2b]"
             />
           </div>
         </div>

@@ -255,7 +255,7 @@ export const App: React.FC = () => {
             <PlaylistView />
 
             {(showSequencer || showPianoRoll || showVisualizers) && (
-              <div className="w-[48%] max-w-[740px] min-w-[380px] border-l border-[#252a34] flex flex-col min-h-0 overflow-hidden">
+              <div className="w-[44%] max-w-[680px] min-w-[350px] border-l border-[#252a34] flex flex-col min-h-0 overflow-hidden">
                 {showSequencer && (
                   <div className="flex-1 min-h-0 overflow-hidden">
                     <ChannelRack />

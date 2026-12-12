@@ -4,6 +4,7 @@ export interface SonoraAPI {
   samples: {
     getLibrary: () => Promise<any[]>;
     toggleFavorite: (samplePath: string) => Promise<boolean>;
+    remove: (samplePath: string) => Promise<any[]>;
     importDialog: () => Promise<string[]>;
     browseFolder: () => Promise<{ folder: string; count: number; samples: any[] } | null>;
   };
@@ -34,6 +35,7 @@ export interface SonoraAPI {
   };
   audio: {
     saveRecording: (payload: { name: string; bytes: ArrayBuffer }) => Promise<string>;
+    saveBeatMix: (payload: { name: string; wavBytes: ArrayBuffer; patternJson: string; durationSec: number; sampleRate: number; filePath?: string }) => Promise<{ wavPath: string; patPath: string }>;
   };
   export: {
     saveDialog: (payload: { defaultName: string; ext: string }) => Promise<string | null>;
@@ -52,6 +54,7 @@ const api: SonoraAPI = {
   samples: {
     getLibrary: () => ipcRenderer.invoke('samples:getLibrary'),
     toggleFavorite: (samplePath) => ipcRenderer.invoke('samples:toggleFavorite', samplePath),
+    remove: (samplePath) => ipcRenderer.invoke('samples:remove', samplePath),
     importDialog: () => ipcRenderer.invoke('samples:importDialog'),
     browseFolder: () => ipcRenderer.invoke('samples:browseFolder'),
   },
@@ -86,6 +89,7 @@ const api: SonoraAPI = {
   },
   audio: {
     saveRecording: (payload) => ipcRenderer.invoke('audio:saveRecording', payload),
+    saveBeatMix: (payload) => ipcRenderer.invoke('audio:saveBeatMix', payload),
   },
   export: {
     saveDialog: (payload) => ipcRenderer.invoke('export:saveDialog', payload),

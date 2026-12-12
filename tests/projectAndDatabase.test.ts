@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createStarterTemplate, STARTER_TEMPLATE_LIST } from '../shared/presets';
+import { createBlankProject, createStarterTemplate, STARTER_TEMPLATE_LIST } from '../shared/presets';
 import { EFFECT_DEFINITIONS, createEffectInstance } from '../shared/effectDefinitions';
 import { ensureStarterSampleLibrary } from '../electron/main/sampleGenerator';
 import { SonoraDatabase } from '../electron/main/database';
@@ -19,7 +19,12 @@ describe('Starter Templates, 24 Effects, Sample Generator, and SQLite DB', () =>
     }
   });
 
-  it('builds all 6 starter project templates cleanly', () => {
+  it('builds a clean blank initial project and all 6 starter example templates', () => {
+    const blank = createBlankProject();
+    expect(blank.name).toBe('Untitled Project');
+    expect(blank.clips.length).toBe(0);
+    expect(blank.patterns[0].channels.every((ch) => ch.steps.every((s) => !s.active))).toBe(true);
+
     expect(STARTER_TEMPLATE_LIST.length).toBeGreaterThanOrEqual(5);
     for (const tpl of STARTER_TEMPLATE_LIST) {
       const proj = createStarterTemplate(tpl.id);

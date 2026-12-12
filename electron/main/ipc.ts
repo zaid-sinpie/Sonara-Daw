@@ -13,15 +13,24 @@ export function registerIpcHandlers(
 ): void {
   // Starter sample library + DB indexing
   ipcMain.handle('samples:getLibrary', async () => {
-    const generated = ensureStarterSampleLibrary(starterSamplesDir);
-    for (const s of generated) {
-      db.upsertSample(s);
+    const seeded = db.getSetting<boolean>('starterSamplesSeeded', false);
+    if (!seeded) {
+      const generated = ensureStarterSampleLibrary(starterSamplesDir);
+      for (const s of generated) {
+        db.upsertSample(s);
+      }
+      db.setSetting('starterSamplesSeeded', true);
     }
     return db.getSamples();
   });
 
   ipcMain.handle('samples:toggleFavorite', async (_e, samplePath: string) => {
     return db.toggleSampleFavorite(samplePath);
+  });
+
+  ipcMain.handle('samples:remove', async (_e, samplePath: string) => {
+    db.removeSample(samplePath);
+    return db.getSamples();
   });
 
   ipcMain.handle('samples:importDialog', async () => {
@@ -228,6 +237,33 @@ export function registerIpcHandlers(
       channels: 1,
     });
     return filePath;
+  });
+
+  ipcMain.handle('audio:saveBeatMix', async (_e, payload: { name: string; wavBytes: ArrayBuffer; patternJson: string; durationSec: number; sampleRate: number; filePath?: string }) => {
+    const safeName = payload.name.replace(/[^\w\- ]+/g, '_').trim() || 'Beat_Mix';
+    let wavPath = payload.filePath;
+    if (!wavPath) {
+      const beatsDir = path.join(app.getPath('userData'), 'saved-beats');
+      fs.mkdirSync(beatsDir, { recursive: true });
+      wavPath = path.join(beatsDir, `${safeName}_${Date.now()}.wav`);
+    } else {
+      fs.mkdirSync(path.dirname(wavPath), { recursive: true });
+    }
+    const patPath = wavPath.replace(/\.wav$/i, '') + '.sonora-beat.json';
+    fs.writeFileSync(wavPath, Buffer.from(payload.wavBytes));
+    fs.writeFileSync(patPath, payload.patternJson, 'utf-8');
+
+    db.savePreset('pattern', 'channel-rack', payload.name, JSON.parse(payload.patternJson));
+    db.upsertSample({
+      id: `beat-${Date.now()}`,
+      name: path.basename(wavPath),
+      path: wavPath,
+      category: 'Saved Beats',
+      durationSec: payload.durationSec,
+      sampleRate: payload.sampleRate,
+      channels: 2,
+    });
+    return { wavPath, patPath };
   });
 
   ipcMain.handle('export:saveDialog', async (_e, payload: { defaultName: string; ext: string }) => {

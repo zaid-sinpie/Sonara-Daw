@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FolderPlus, Search, Star, Play, Plus, Music, Upload } from 'lucide-react';
+import { FolderPlus, Search, Star, Play, Plus, Music, Upload, X, Trash2 } from 'lucide-react';
 import { useDawStore } from '@/store/useDawStore';
 import { sonoraEngine } from '@/audio/AudioEngine';
 import { extractWaveformPeaks } from '@/utils/audioUtils';
@@ -9,10 +9,12 @@ export const SampleBrowserPanel: React.FC = () => {
     samples,
     project,
     toggleSampleFavorite,
+    removeSampleFromLibrary,
     loadSampleLibrary,
     addSequencerChannel,
     addClip,
     playheadBeat,
+    togglePanel,
     setStatus,
   } = useDawStore();
 
@@ -119,6 +121,13 @@ export const SampleBrowserPanel: React.FC = () => {
           <button onClick={handleBrowseFolder} className="daw-toolbar-btn p-1" title="Add Sample Folder">
             <FolderPlus className="w-3 h-3" />
           </button>
+          <button
+            onClick={() => togglePanel('showBrowser')}
+            className="daw-toolbar-btn p-1 text-[#9aa2b1] hover:text-white"
+            title="Remove Browser & Library from main window (re-open via File -> Browser & Library or F8)"
+          >
+            <X className="w-3 h-3" />
+          </button>
         </div>
       </div>
 
@@ -218,6 +227,17 @@ export const SampleBrowserPanel: React.FC = () => {
                 title="Favorite"
               >
                 <Star className="w-3 h-3 fill-current" />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeSampleFromLibrary(s.path);
+                  setStatus(`Removed ${s.name} from Browser & Library`);
+                }}
+                className="p-0.5 text-[#505766] hover:text-[#f43f5e]"
+                title="Remove from Browser & Library"
+              >
+                <Trash2 className="w-3 h-3" />
               </button>
             </div>
           </div>

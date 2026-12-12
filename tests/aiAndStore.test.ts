@@ -33,5 +33,16 @@ describe('AI Assistant & DAW Store State Operations', () => {
     store.addEffectToMixer('ch-1', 'parametric-eq');
     const ch1 = useDawStore.getState().project.mixerChannels.find((c) => c.id === 'ch-1')!;
     expect(ch1.effects.some((fx) => fx.type === 'parametric-eq')).toBe(true);
+
+    // Channel rack delete channel & delete pattern
+    const patChannelsBefore = useDawStore.getState().project.patterns[0].channels.length;
+    const chanToDelete = useDawStore.getState().project.patterns[0].channels[0].id;
+    store.deleteSequencerChannel(chanToDelete);
+    expect(useDawStore.getState().project.patterns[0].channels.length).toBe(patChannelsBefore - 1);
+
+    store.createPattern('Extra Pat');
+    expect(useDawStore.getState().project.patterns.length).toBe(2);
+    store.deleteActivePattern();
+    expect(useDawStore.getState().project.patterns.length).toBe(1);
   });
 });

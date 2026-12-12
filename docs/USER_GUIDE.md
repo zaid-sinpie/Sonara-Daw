@@ -48,8 +48,8 @@ When SONORA opens, the workspace is organized into dockable, resizable panels:
 
 ## 3. Quick-Start: Make Your First Track in 5 Minutes
 
-1. **Choose a Genre Template**:
-   - Click **File → New / Templates...** and pick one of the 6 starter projects (e.g., **Tokyo Midnight Drift** at 132 BPM, **Favela Automotivo** at 138 BPM, **Nocturnal Trap**, **Rainy Window Lo-Fi**, **Warehouse Pulse**, or **Orbital Horizon**).
+1. **Choose a Genre Example (Optional)**:
+   - SONORA opens on a clean **Untitled Project**. To load a pre-built demo, click **File → Examples** and pick one of the 6 examples (e.g., **Tokyo Midnight Drift** at 132 BPM, **Favela Automotivo** at 138 BPM, **Nocturnal Trap**, **Rainy Window Lo-Fi**, **Warehouse Pulse**, or **Orbital Horizon**).
 2. **Audition & Edit the Beat**:
    - Click **PAT** in the Transport Bar (or press `Space`) to loop the active pattern.
    - Click step pads in the **Channel Rack** to toggle Kick, Snare, Clap, Hi-Hat, or Cowbell triggers on/off.
@@ -120,6 +120,7 @@ SONORA automatically generates an original, royalty-free starter sample library 
     - **Flam** toggle
     - **Ratchet** (`1x`, `2x`, `3x`, `4x` sub-triggers per step)
 - **Channel Controls**: Each row has **Mute**, **Solo**, **Volume** knob, **Pan** knob, Channel Name button (opens the Instrument Editor), and Piano Roll shortcut button.
+- **Save Beat Mix + Audio Version (`Save Mix + WAV`)**: Click **Save Mix + WAV** in the Channel Rack toolbar to render the active pattern/beat offline into a 24-bit stereo `.wav` file, save its `.sonora-beat.json` mix data alongside it, store it as a pattern preset in SQLite, and automatically index the `.wav` inside **Browser & Library → Saved Beats**.
 - **Add Instrument Channels**: Use the bottom bar (**+ 808 Bass**, **+ Cowbell**, **+ Synth**, **+ Drum**) or drop any audio sample onto the rack.
 
 ---
@@ -197,7 +198,17 @@ Click **Export** in the Top Menu Bar (or **File → Export Audio / Stems / MIDI.
 
 ---
 
-### K. Optional AI Music Assistant & VST3 Plugin Manager
+### K. Audio Visualizers (Scopes)
+Click **Scopes** in the Top Menu Bar to open the real-time analyzer panel driven by the Master audio bus:
+- **Spectrum**: Live FFT frequency bar analyzer.
+- **Oscilloscope**: Real-time time-domain waveform view.
+- **Spectrogram**: Scrolling frequency-over-time heat map.
+- **Stereoscope**: Stereo goniometer / phase correlation plot.
+- **Loudness Readouts**: Displays live Master **Peak (dB)**, **RMS (dB)**, and estimated **Loudness (LUFS)**.
+
+---
+
+### L. Optional AI Music Assistant & VST3 Plugin Manager
 - **AI Assist** (Sparkle button in Top Menu Bar): Works 100% offline with no external API keys. Enter a text description (e.g., *"Aggressive dark drift phonk cowbell melody"*), pick a root key and bar count, and generate MIDI melodies or 4-bar chord progressions straight into your Piano Roll, or click **Analyze Project Key, BPM & Mix Balance** for instant mix diagnostics.
 - **Plugins** (Plug icon in Top Menu Bar): Lists all 5 built-in instruments and 24 built-in effects, plus a **Scan System VST3 Folders** button to inspect `.vst3` plugins installed on your Windows machine. *(Note: Real-time audio execution of third-party native `.vst3` binaries requires compiling the separate C++ host in `native/vst3-host/` with the Steinberg VST3 SDK.)*
 
@@ -228,3 +239,12 @@ All shortcuts can be customized inside **Settings** (gear icon → click any bin
 | Toggle Piano Roll | `F7` |
 | Toggle Browser | `F8` |
 | Toggle Mixer | `F9` |
+
+---
+
+## 6. Troubleshooting & Tips
+
+- **No sound or crackles / dropouts**: Click the **Settings** gear icon and select your Windows **Output Device**, switch **Sample Rate** (`44,100 Hz` or `48,000 Hz`), or increase **Buffer Size** (`512` or `1024` samples) for larger arrangements.
+- **Missing Sample warning in Status Bar**: Click the warning or open **Settings** and click **Relink...** next to the missing file to point SONORA to its new location.
+- **Restoring an earlier version**: Every save writes a timestamped copy inside `.sonora-backups/` next to your `.sonora` project file; autosave recovery snapshots are also stored automatically every 30 seconds.
+- **Hardware MIDI keyboard not triggering notes**: Ensure your USB MIDI device is connected, click **Keys** to verify it appears under `Hardware MIDI`, and select the target Channel Rack instrument row.

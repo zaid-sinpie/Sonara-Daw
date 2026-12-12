@@ -56,7 +56,7 @@ export const MixerPanel: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex-1 flex overflow-x-auto divide-x divide-[#1f242f] p-1 gap-1">
+        <div className="flex-1 min-h-0 flex items-start overflow-auto p-1.5 gap-1.5">
           {project.mixerChannels.map((ch) => {
             const isSelected = ch.id === openEffectsMixerId;
             const level = meters[ch.id];
@@ -66,7 +66,7 @@ export const MixerPanel: React.FC = () => {
               <div
                 key={ch.id}
                 onClick={() => setOpenEffectsMixerId(ch.id)}
-                className={`w-24 shrink-0 rounded border flex flex-col justify-between p-1.5 cursor-pointer transition-colors ${
+                className={`w-24 shrink-0 rounded border flex flex-col gap-1 p-1.5 cursor-pointer transition-colors ${
                   isSelected
                     ? 'bg-[#1b202b] border-[#ff6b2b]'
                     : 'bg-[#151820] border-[#242936] hover:border-[#363d4f]'
@@ -74,7 +74,7 @@ export const MixerPanel: React.FC = () => {
               >
                 {/* Header */}
                 <div>
-                  <div className="flex items-center justify-between gap-1 mb-1">
+                  <div className="flex items-center justify-between gap-1 mb-0.5">
                     <span className="text-[9px] font-mono text-[#656d7c]">{ch.isMaster ? 'M' : ch.index}</span>
                     <input
                       type="color"
@@ -92,14 +92,14 @@ export const MixerPanel: React.FC = () => {
                 </div>
 
                 {/* Pan & Send Knobs */}
-                <div className="flex items-center justify-around my-1">
+                <div className="flex items-center justify-around">
                   <RotaryKnob
                     label="Pan"
                     value={ch.pan}
                     min={-1}
                     max={1}
                     step={0.02}
-                    size={26}
+                    size={22}
                     color="#22d3ee"
                     onChange={(v) => updateMixerChannel(ch.id, { pan: v })}
                   />
@@ -110,7 +110,7 @@ export const MixerPanel: React.FC = () => {
                       min={0}
                       max={1}
                       step={0.02}
-                      size={26}
+                      size={22}
                       color="#14b8a6"
                       onChange={(v) => setMixerSend(ch.id, 'send-reverb', v)}
                     />
@@ -118,8 +118,8 @@ export const MixerPanel: React.FC = () => {
                 </div>
 
                 {/* Fader & Meter */}
-                <div className="flex items-center justify-center gap-2 my-1 flex-1">
-                  <div className="flex flex-col items-center h-24 justify-between">
+                <div className="flex items-center justify-center gap-2">
+                  <div className="flex flex-col items-center h-[68px] justify-between gap-1">
                     <input
                       type="range"
                       min={0}
@@ -128,12 +128,12 @@ export const MixerPanel: React.FC = () => {
                       value={ch.volume}
                       onChange={(e) => updateMixerChannel(ch.id, { volume: Number(e.target.value) })}
                       style={{ writingMode: 'vertical-lr', direction: 'rtl' }}
-                      className="h-20 w-4 accent-[#ff6b2b] cursor-pointer"
+                      className="h-11 w-4 accent-[#ff6b2b] cursor-pointer"
                       title={`${ch.name} Volume (${dbText} dB)`}
                     />
-                    <span className="text-[9px] font-mono text-[#9aa2b1] tabular-nums">{dbText}dB</span>
+                    <span className="text-[9px] font-mono text-[#9aa2b1] tabular-nums leading-none">{dbText}dB</span>
                   </div>
-                  <MeterBar levels={level} height={86} width={12} />
+                  <MeterBar levels={level} height={62} width={12} />
                 </div>
 
                 {/* Solo / Mute / Auto / Route */}

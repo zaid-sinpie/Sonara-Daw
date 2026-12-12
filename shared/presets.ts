@@ -314,6 +314,146 @@ export function createDefaultMixerChannels(): MixerChannel[] {
   return channels;
 }
 
+export function createBlankProject(): ProjectData {
+  const now = new Date().toISOString();
+  const mixerChannels = createDefaultMixerChannels();
+
+  const emptyChannels: SequencerChannel[] = [
+    {
+      id: 'seq-kick',
+      name: 'Kick',
+      color: '#f97316',
+      mixerChannelId: 'ch-1',
+      instrument: {
+        type: 'drumsynth',
+        config: { drumType: 'kick', pitch: 54, decay: 0.34, tone: 0.45, punch: 0.85, noiseMix: 0.05, drive: 0.3 },
+      },
+      volume: 1.0,
+      pan: 0,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+    {
+      id: 'seq-snare',
+      name: 'Snare',
+      color: '#38bdf8',
+      mixerChannelId: 'ch-1',
+      instrument: {
+        type: 'drumsynth',
+        config: { drumType: 'snare', pitch: 185, decay: 0.22, tone: 0.65, punch: 0.7, noiseMix: 0.75, drive: 0.2 },
+      },
+      volume: 0.9,
+      pan: 0,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+    {
+      id: 'seq-clap',
+      name: 'Clap',
+      color: '#a855f7',
+      mixerChannelId: 'ch-1',
+      instrument: {
+        type: 'drumsynth',
+        config: { drumType: 'clap', pitch: 900, decay: 0.24, tone: 0.7, punch: 0.6, noiseMix: 0.95, drive: 0.15 },
+      },
+      volume: 0.82,
+      pan: -0.08,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+    {
+      id: 'seq-hihat',
+      name: 'Hi-Hat',
+      color: '#10b981',
+      mixerChannelId: 'ch-1',
+      instrument: {
+        type: 'drumsynth',
+        config: { drumType: 'hihat', pitch: 650, decay: 0.09, tone: 0.82, punch: 0.5, noiseMix: 0.92, drive: 0.1 },
+      },
+      volume: 0.75,
+      pan: 0.15,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+    {
+      id: 'seq-808',
+      name: '808 Bass',
+      color: '#ef4444',
+      mixerChannelId: 'ch-2',
+      instrument: FACTORY_INSTRUMENT_PRESETS[3].instrument,
+      volume: 0.95,
+      pan: 0,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+    {
+      id: 'seq-synth',
+      name: 'Synth Lead',
+      color: '#8b5cf6',
+      mixerChannelId: 'ch-4',
+      instrument: FACTORY_INSTRUMENT_PRESETS[5].instrument,
+      volume: 0.8,
+      pan: 0,
+      pitch: 0,
+      mute: false,
+      solo: false,
+      steps: makeEmptySteps(16),
+    },
+  ];
+
+  const pattern1: Pattern = {
+    id: 'pat-1',
+    name: 'Pattern 1',
+    color: '#ff6b2b',
+    stepCount: 16,
+    stepsPerBeat: 4,
+    swing: 0,
+    channels: emptyChannels,
+    notes: {},
+    ccAutomation: {},
+  };
+
+  return {
+    version: '1.0.0',
+    id: `proj-blank-${Date.now()}`,
+    name: 'Untitled Project',
+    author: 'SONORA Producer',
+    createdAt: now,
+    updatedAt: now,
+    bpm: 120,
+    timeSignature: { numerator: 4, denominator: 4 },
+    swing: 0,
+    masterPitch: 0,
+    sampleRate: 48000,
+    loopEnabled: false,
+    loopStartBeat: 0,
+    loopEndBeat: 16,
+    tracks: [
+      { id: 'trk-1', name: 'Pattern Track 1', type: 'instrument', color: '#ff6b2b', mixerChannelId: 'ch-1', mute: false, solo: false, recordArm: false, inputMonitoring: false, height: 64 },
+      { id: 'trk-2', name: 'Audio Track 2', type: 'audio', color: '#22d3ee', mixerChannelId: 'ch-5', mute: false, solo: false, recordArm: false, inputMonitoring: false, height: 64 },
+    ],
+    clips: [],
+    patterns: [pattern1],
+    patternChain: ['pat-1'],
+    mixerChannels,
+    tempoMarkers: [],
+    timeSignatureMarkers: [],
+    activePatternId: 'pat-1',
+    selectedTrackId: 'trk-1',
+    sampleAssets: {},
+  };
+}
+
 export function createStarterTemplate(templateId: string): ProjectData {
   const now = new Date().toISOString();
   const mixerChannels = createDefaultMixerChannels();

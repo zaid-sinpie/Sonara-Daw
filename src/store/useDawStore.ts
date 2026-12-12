@@ -21,7 +21,7 @@ import type {
   StepCell,
   Track,
 } from '@shared/types';
-import { createStarterTemplate, DEFAULT_SHORTCUTS, makeEmptySteps } from '@shared/presets';
+import { createBlankProject, createStarterTemplate, DEFAULT_SHORTCUTS, makeEmptySteps } from '@shared/presets';
 import { createEffectInstance } from '@shared/effectDefinitions';
 import { sonoraEngine } from '@/audio/AudioEngine';
 import { quantizeBeat } from '@/utils/musicTheory';
@@ -79,6 +79,7 @@ export interface DawState {
   // Core actions
   setStatus: (msg: string) => void;
   setProject: (project: ProjectData, filePath?: string | null) => void;
+  newBlankProject: () => void;
   newFromTemplate: (templateId: string) => void;
   undo: () => void;
   redo: () => void;
@@ -118,12 +119,14 @@ export interface DawState {
   createPattern: (name?: string) => void;
   duplicateActivePattern: () => void;
   createPatternVariation: () => void;
+  deleteActivePattern: () => void;
   renamePattern: (patternId: string, name: string, color?: string) => void;
   setPatternStepCount: (count: number) => void;
   setPatternSwing: (swing: number) => void;
   toggleStep: (channelId: string, stepIdx: number) => void;
   updateStepCell: (channelId: string, stepIdx: number, patch: Partial<StepCell>) => void;
   addSequencerChannel: (name: string, instrument: InstrumentParams, mixerChannelId?: string) => void;
+  deleteSequencerChannel: (channelId: string) => void;
   updateSequencerChannel: (channelId: string, patch: Partial<SequencerChannel>) => void;
   setSelectedPatternChannel: (channelId: string) => void;
   addPatternToPlaylist: (patternId: string, trackId: string, startBeat: number) => void;
@@ -154,6 +157,7 @@ export interface DawState {
   toggleRecording: () => Promise<void>;
   loadSampleLibrary: () => Promise<void>;
   toggleSampleFavorite: (path: string) => Promise<void>;
+  removeSampleFromLibrary: (path: string) => Promise<void>;
   checkMissingSamples: () => Promise<void>;
   relinkMissingSample: (oldPath: string, newPath: string) => void;
 
@@ -168,7 +172,7 @@ export interface DawState {
   setVstScanResult: (plugins: PluginDescriptor[], notice: string) => void;
 }
 
-const initialProject = createStarterTemplate('drift-phonk');
+const initialProject = createBlankProject();
 
 function cloneProject(p: ProjectData): ProjectData {
   return JSON.parse(JSON.stringify(p));
@@ -192,9 +196,9 @@ export const useDawStore = create<DawState>((set, get) => ({
   selectedClipIds: [],
   clipboardClips: [],
 
-  selectedPatternChannelId: initialProject.patterns[0]?.channels[4]?.id ?? 'seq-cowbell',
+  selectedPatternChannelId: initialProject.patterns[0]?.channels[0]?.id ?? 'seq-kick',
   pianoRollScaleRoot: 0, // C
-  pianoRollScale: 'Phrygian',
+  pianoRollScale: 'Minor',
   selectedNoteIds: [],
 
   showBrowser: true,
@@ -233,6 +237,13 @@ export const useDawStore = create<DawState>((set, get) => ({
     });
     sonoraEngine.syncMixer(project);
     get().checkMissingSamples();
+  },
+
+  newBlankProject: () => {
+    sonoraEngine.stop();
+    const proj = createBlankProject();
+    get().setProject(proj, null);
+    set({ isPlaying: false, playheadBeat: 0, statusMessage: 'Created new blank project' });
   },
 
   newFromTemplate: (templateId) => {
@@ -630,6 +641,34 @@ export const useDawStore = create<DawState>((set, get) => ({
       set({ selectedPatternChannelId: newId });
     }),
 
+  deleteSequencerChannel: (channelId) =>
+    get().mutateProject((p) => {
+      const pat = p.patterns.find((pt) => pt.id === p.activePatternId);
+      if (!pat || pat.channels.length <= 1) return;
+      pat.channels = pat.channels.filter((c) => c.id !== channelId);
+      delete pat.notes[channelId];
+      delete pat.ccAutomation[channelId];
+      if (get().selectedPatternChannelId === channelId) {
+        set({ selectedPatternChannelId: pat.channels[0]?.id ?? '' });
+      }
+      const target = get().openInstrumentTarget;
+      if (target && target.patternId === pat.id && target.channelId === channelId) {
+        set({ openInstrumentTarget: null });
+      }
+    }),
+
+  deleteActivePattern: () =>
+    get().mutateProject((p) => {
+      if (p.patterns.length <= 1) return;
+      const removedId = p.activePatternId;
+      p.patterns = p.patterns.filter((pt) => pt.id !== removedId);
+      p.clips = p.clips.filter((c) => c.patternId !== removedId);
+      p.patternChain = p.patternChain.filter((id) => id !== removedId);
+      p.activePatternId = p.patterns[0].id;
+      const nextFirstChan = p.patterns[0].channels[0]?.id ?? '';
+      set({ selectedPatternChannelId: nextFirstChan });
+    }),
+
   updateSequencerChannel: (channelId, patch) =>
     get().mutateProject((p) => {
       const pat = p.patterns.find((pt) => pt.id === p.activePatternId);
@@ -890,6 +929,15 @@ export const useDawStore = create<DawState>((set, get) => ({
     set((s) => ({
       samples: s.samples.map((item) => (item.path === samplePath ? { ...item, favorite: fav } : item)),
     }));
+  },
+
+  removeSampleFromLibrary: async (samplePath) => {
+    if (typeof window !== 'undefined' && window.sonoraAPI) {
+      const updated = await window.sonoraAPI.samples.remove(samplePath);
+      set({ samples: updated });
+    } else {
+      set((s) => ({ samples: s.samples.filter((item) => item.path !== samplePath) }));
+    }
   },
 
   checkMissingSamples: async () => {

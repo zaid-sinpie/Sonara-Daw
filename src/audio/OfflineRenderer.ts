@@ -1,4 +1,4 @@
-import type { ExportOptions, ProjectData } from '@shared/types';
+import type { ExportOptions, Pattern, ProjectData } from '@shared/types';
 import { SampleDecoder } from './dsp/SampleDecoder';
 import { SynthesisEngine } from './dsp/SynthesisEngine';
 import { MixerGraph } from './dsp/MixerGraph';
@@ -14,6 +14,66 @@ export interface RenderResultFile {
 
 export class OfflineRenderer {
   constructor(private sampleDecoder: SampleDecoder) {}
+
+  async renderPatternToWav(
+    project: ProjectData,
+    pattern: Pattern,
+    sampleRate: 44100 | 48000 = 48000
+  ): Promise<{ bytes: ArrayBuffer; durationSec: number }> {
+    const dummyCtx = new OfflineAudioContext(2, 128, sampleRate);
+    if (typeof window !== 'undefined' && window.sonoraAPI) {
+      for (const ch of pattern.channels) {
+        if (ch.instrument.type === 'sampler' && ch.instrument.config.samplePath) {
+          const sp = ch.instrument.config.samplePath;
+          if (!this.sampleDecoder.getCached(sp)) {
+            try {
+              const raw = await window.sonoraAPI.fs.readFileBytes(sp);
+              await this.sampleDecoder.decodeFromArrayBuffer(dummyCtx, raw, sp);
+            } catch {}
+          }
+        }
+      }
+    }
+
+    const patBeats = Math.max(1, pattern.stepCount / pattern.stepsPerBeat);
+    const virtualProject: ProjectData = {
+      ...project,
+      tracks: [
+        {
+          id: 'trk-pat-render',
+          name: pattern.name,
+          type: 'instrument',
+          color: pattern.color,
+          mixerChannelId: '',
+          mute: false,
+          solo: false,
+          recordArm: false,
+          inputMonitoring: false,
+          height: 64,
+        },
+      ],
+      clips: [
+        {
+          id: 'clip-pat-render',
+          trackId: 'trk-pat-render',
+          type: 'pattern',
+          name: pattern.name,
+          color: pattern.color,
+          startBeat: 0,
+          durationBeats: patBeats,
+          offsetBeats: 0,
+          patternId: pattern.id,
+        },
+      ],
+    };
+
+    const rendered = await this.renderToAudioBuffer(virtualProject, 0, patBeats, sampleRate);
+    const normalized = normalizeAudioBuffer(rendered, 0.98);
+    return {
+      bytes: encodeWav(normalized, { bitDepth: 24, channels: 'stereo', dither: false }),
+      durationSec: normalized.duration,
+    };
+  }
 
   async renderProject(
     project: ProjectData,

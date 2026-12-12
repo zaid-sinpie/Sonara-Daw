@@ -145,6 +145,12 @@ export class SonoraDatabase {
     return fav === 1;
   }
 
+  removeSample(samplePath: string): void {
+    if (!this.db) return;
+    this.db.run(`DELETE FROM samples WHERE path = ?`, [samplePath]);
+    this.persist();
+  }
+
   getSamples(): Array<{
     id: string;
     name: string;

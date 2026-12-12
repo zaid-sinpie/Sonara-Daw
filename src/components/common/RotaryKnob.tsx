@@ -119,7 +119,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
           />
         </svg>
       </div>
-      <span className="text-[10px] text-[#9aa2b1] leading-none truncate max-w-[58px]">{label}</span>
+      {label && <span className="text-[10px] text-[#9aa2b1] leading-none truncate max-w-[58px]">{label}</span>}
       <span className="text-[9px] text-[#656d7c] tabular-nums leading-none">{display}</span>
     </div>
   );

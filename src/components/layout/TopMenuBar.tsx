@@ -15,9 +15,14 @@ import {
   FolderArchive,
   Activity,
   Keyboard,
+  ChevronRight,
+  Music2,
+  Check,
+  Library,
 } from 'lucide-react';
 import { useDawStore } from '@/store/useDawStore';
 import { parseMidiFile } from '@/audio/dsp/MidiParser';
+import { STARTER_TEMPLATE_LIST } from '@shared/presets';
 
 export const TopMenuBar: React.FC = () => {
   const {
@@ -29,6 +34,8 @@ export const TopMenuBar: React.FC = () => {
     undo,
     redo,
     setProject,
+    newBlankProject,
+    newFromTemplate,
     setStatus,
     setActiveModal,
     togglePanel,
@@ -43,6 +50,7 @@ export const TopMenuBar: React.FC = () => {
   } = useDawStore();
 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [showExamplesSub, setShowExamplesSub] = useState(false);
 
   const handleSave = async (saveAs = false) => {
     setOpenMenu(null);
@@ -119,7 +127,7 @@ export const TopMenuBar: React.FC = () => {
   };
 
   return (
-    <header className="h-9 bg-[#111317] border-b border-[#252a34] flex items-center justify-between px-3 relative z-30">
+    <header className="h-9 bg-[#111317] border-b border-[#252a34] flex items-center justify-between px-3 relative z-50">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 pr-2 border-r border-[#272c37]">
           <div className="w-5 h-5 rounded bg-gradient-to-br from-[#ff6b2b] to-[#d946ef] flex items-center justify-center text-[11px] font-black text-white shadow">
@@ -134,37 +142,121 @@ export const TopMenuBar: React.FC = () => {
         {/* File Menu */}
         <div className="relative">
           <button
-            onClick={() => setOpenMenu(openMenu === 'file' ? null : 'file')}
+            onClick={() => {
+              setOpenMenu(openMenu === 'file' ? null : 'file');
+              setShowExamplesSub(false);
+            }}
             className="daw-toolbar-btn"
           >
             File
           </button>
           {openMenu === 'file' && (
-            <div className="absolute left-0 top-8 w-56 bg-[#181b22] border border-[#313847] rounded-md shadow-2xl py-1 z-50">
-              <button onClick={() => { setOpenMenu(null); setActiveModal('templates'); }} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <FilePlus2 className="w-3.5 h-3.5 text-[#ff6b2b]" /> New / Templates...
-              </button>
-              <button onClick={handleOpen} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <FolderOpen className="w-3.5 h-3.5 text-[#38bdf8]" /> Open Project (.sonora)
-              </button>
-              <button onClick={() => handleSave(false)} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <Save className="w-3.5 h-3.5 text-[#10b981]" /> Save Project <span className="ml-auto text-[10px] text-[#656d7c]">Ctrl+S</span>
-              </button>
-              <button onClick={() => handleSave(true)} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <Save className="w-3.5 h-3.5 text-[#9aa2b1]" /> Save As...
-              </button>
-              <div className="my-1 border-t border-[#262b36]" />
-              <button onClick={handleConsolidate} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <FolderArchive className="w-3.5 h-3.5 text-[#f59e0b]" /> Consolidate & Collect Samples
-              </button>
-              <button onClick={handleImportMidi} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
-                <Piano className="w-3.5 h-3.5 text-[#a855f7]" /> Import MIDI / Audio...
-              </button>
-              <div className="my-1 border-t border-[#262b36]" />
-              <button onClick={() => { setOpenMenu(null); setActiveModal('export'); }} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2 text-[#ff8c5a] font-medium">
-                <Download className="w-3.5 h-3.5" /> Export Audio / Stems / MIDI...
-              </button>
-            </div>
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => {
+                  setOpenMenu(null);
+                  setShowExamplesSub(false);
+                }}
+              />
+              <div className="absolute left-0 top-8 w-64 bg-[#181c24] border border-[#3a4254] rounded-md shadow-2xl py-1 z-[60]">
+                <button
+                  onClick={() => {
+                    setOpenMenu(null);
+                    setShowExamplesSub(false);
+                    newBlankProject();
+                  }}
+                  className="w-full px-3 py-1.5 text-left hover:bg-[#272d3b] flex items-center gap-2"
+                >
+                  <FilePlus2 className="w-3.5 h-3.5 text-[#ff6b2b]" /> New Blank Project
+                </button>
+
+                {/* File -> Examples -> Options */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setShowExamplesSub(true)}
+                  onMouseLeave={() => setShowExamplesSub(false)}
+                >
+                  <button
+                    onClick={() => setShowExamplesSub((s) => !s)}
+                    className="w-full px-3 py-1.5 text-left hover:bg-[#272d3b] flex items-center justify-between gap-2"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Music2 className="w-3.5 h-3.5 text-[#a855f7]" /> Examples
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#9aa2b1]" />
+                  </button>
+
+                  {showExamplesSub && (
+                    <div className="absolute left-full top-0 ml-0.5 w-64 bg-[#1b2029] border border-[#3a4254] rounded-md shadow-2xl py-1 z-[70]">
+                      {STARTER_TEMPLATE_LIST.map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          onClick={() => {
+                            setOpenMenu(null);
+                            setShowExamplesSub(false);
+                            newFromTemplate(tpl.id);
+                          }}
+                          className="w-full px-3 py-1.5 text-left bg-[#1b2029] hover:bg-[#2a3140] flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs text-[#e6e8ec] truncate">{tpl.name}</div>
+                            <div className="text-[10px] text-[#8b93a3] truncate">{tpl.genre}</div>
+                          </div>
+                          <span className="text-[10px] font-mono text-[#ff8c5a] shrink-0">{tpl.bpm} BPM</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* File -> Browser & Library toggle */}
+                <button
+                  onClick={() => {
+                    togglePanel('showBrowser');
+                    setOpenMenu(null);
+                    setShowExamplesSub(false);
+                  }}
+                  className="w-full px-3 py-1.5 text-left hover:bg-[#272d3b] flex items-center justify-between gap-2"
+                >
+                  <span className="flex items-center gap-2">
+                    <Library className="w-3.5 h-3.5 text-[#22d3ee]" /> Browser &amp; Library
+                  </span>
+                  {showBrowser && <Check className="w-3.5 h-3.5 text-[#10b981]" />}
+                </button>
+
+                <button
+                  onClick={() => {
+                    setOpenMenu(null);
+                    setShowExamplesSub(false);
+                    setActiveModal('templates');
+                  }}
+                  className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2"
+                >
+                  <FolderOpen className="w-3.5 h-3.5 text-[#9aa2b1]" /> Recent Projects & Templates...
+                </button>
+                <button onClick={handleOpen} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
+                  <FolderOpen className="w-3.5 h-3.5 text-[#38bdf8]" /> Open Project (.sonora)
+                </button>
+                <button onClick={() => handleSave(false)} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
+                  <Save className="w-3.5 h-3.5 text-[#10b981]" /> Save Project <span className="ml-auto text-[10px] text-[#656d7c]">Ctrl+S</span>
+                </button>
+                <button onClick={() => handleSave(true)} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
+                  <Save className="w-3.5 h-3.5 text-[#9aa2b1]" /> Save As...
+                </button>
+                <div className="my-1 border-t border-[#262b36]" />
+                <button onClick={handleConsolidate} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
+                  <FolderArchive className="w-3.5 h-3.5 text-[#f59e0b]" /> Consolidate & Collect Samples
+                </button>
+                <button onClick={handleImportMidi} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2">
+                  <Piano className="w-3.5 h-3.5 text-[#a855f7]" /> Import MIDI / Audio...
+                </button>
+                <div className="my-1 border-t border-[#262b36]" />
+                <button onClick={() => { setOpenMenu(null); setShowExamplesSub(false); setActiveModal('export'); }} className="w-full px-3 py-1.5 text-left hover:bg-[#252a36] flex items-center gap-2 text-[#ff8c5a] font-medium">
+                  <Download className="w-3.5 h-3.5" /> Export Audio / Stems / MIDI...
+                </button>
+              </div>
+            </>
           )}
         </div>
 

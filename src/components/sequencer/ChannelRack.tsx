@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Plus, Copy, Wand2, ArrowRightSquare, VolumeX, Headphones, SlidersHorizontal } from 'lucide-react';
+import { Plus, Copy, Wand2, ArrowRightSquare, VolumeX, Headphones, SlidersHorizontal, Save, Trash2 } from 'lucide-react';
 import { useDawStore } from '@/store/useDawStore';
 import { RotaryKnob } from '@/components/common/RotaryKnob';
 import { FACTORY_INSTRUMENT_PRESETS } from '@shared/presets';
 import { sonoraEngine } from '@/audio/AudioEngine';
+import { OfflineRenderer } from '@/audio/OfflineRenderer';
 
 export const ChannelRack: React.FC = () => {
   const {
@@ -15,24 +16,67 @@ export const ChannelRack: React.FC = () => {
     createPattern,
     duplicateActivePattern,
     createPatternVariation,
+    deleteActivePattern,
     renamePattern,
     setPatternStepCount,
     setPatternSwing,
     toggleStep,
     updateStepCell,
     addSequencerChannel,
+    deleteSequencerChannel,
     updateSequencerChannel,
     setSelectedPatternChannel,
     selectedPatternChannelId,
     setOpenInstrumentTarget,
     addPatternToPlaylist,
     togglePanel,
+    loadSampleLibrary,
+    setStatus,
   } = useDawStore();
 
   const [editingStep, setEditingStep] = useState<{ channelId: string; stepIdx: number } | null>(null);
+  const [savingBeat, setSavingBeat] = useState(false);
 
   const pattern = project.patterns.find((p) => p.id === project.activePatternId) ?? project.patterns[0];
   if (!pattern) return null;
+
+  const handleSaveBeatMix = async () => {
+    if (savingBeat) return;
+    setSavingBeat(true);
+    setStatus(`Rendering & saving "${pattern.name}" mix + audio...`);
+    try {
+      const renderer = new OfflineRenderer(sonoraEngine.getSampleDecoder());
+      const sampleRate = project.sampleRate === 44100 ? 44100 : 48000;
+      const { bytes, durationSec } = await renderer.renderPatternToWav(project, pattern, sampleRate);
+      const patternJson = JSON.stringify(pattern, null, 2);
+
+      if (window.sonoraAPI) {
+        const chosenPath = await window.sonoraAPI.export.saveDialog({
+          defaultName: pattern.name.replace(/[^\w\- ]+/g, '_') || 'Beat_Mix',
+          ext: 'wav',
+        });
+        if (!chosenPath) {
+          setStatus('Save Beat Mix cancelled');
+          setSavingBeat(false);
+          return;
+        }
+        const saved = await window.sonoraAPI.audio.saveBeatMix({
+          name: pattern.name,
+          wavBytes: bytes,
+          patternJson,
+          durationSec,
+          sampleRate,
+          filePath: chosenPath,
+        });
+        await loadSampleLibrary();
+        setStatus(`Saved beat mix (${saved.patPath}) & audio WAV (${saved.wavPath})`);
+      }
+    } catch (err) {
+      setStatus(`Failed to save beat mix: ${(err as Error).message}`);
+    } finally {
+      setSavingBeat(false);
+    }
+  };
 
   const activeStepIdx =
     isPlaying && playMode === 'pattern'
@@ -74,15 +118,17 @@ export const ChannelRack: React.FC = () => {
       onDrop={handleDropSampleOnRack}
       className="h-full flex flex-col bg-[#14171d] border-r border-[#252a34] overflow-hidden"
     >
-      {/* Toolbar */}
-      <div className="h-9 bg-[#181c24] border-b border-[#252a34] px-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#cfd4de]">Channel Rack</span>
+      {/* Toolbar (2 compact rows so Swing & buttons never overflow screen width) */}
+      <div className="bg-[#181c24] border-b border-[#252a34] px-2 py-1.5 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#cfd4de] whitespace-nowrap">
+            Channel Rack
+          </span>
 
           <select
             value={pattern.id}
             onChange={(e) => selectPattern(e.target.value)}
-            className="bg-[#0e1015] border border-[#2a303d] rounded px-1.5 py-0.5 text-[11px] text-[#ff8c5a] font-semibold"
+            className="bg-[#0e1015] border border-[#2a303d] rounded px-1.5 py-0.5 text-[11px] text-[#ff8c5a] font-semibold max-w-[110px]"
           >
             {project.patterns.map((pt) => (
               <option key={pt.id} value={pt.id}>{pt.name}</option>
@@ -93,7 +139,7 @@ export const ChannelRack: React.FC = () => {
             type="text"
             value={pattern.name}
             onChange={(e) => renamePattern(pattern.id, e.target.value)}
-            className="w-24 bg-[#0e1015] border border-[#252a34] rounded px-1.5 py-0.5 text-[11px] text-[#e6e8ec]"
+            className="w-20 bg-[#0e1015] border border-[#252a34] rounded px-1.5 py-0.5 text-[11px] text-[#e6e8ec]"
             title="Rename Pattern"
           />
 
@@ -103,45 +149,68 @@ export const ChannelRack: React.FC = () => {
           <button onClick={duplicateActivePattern} className="daw-toolbar-btn text-[10px]" title="Duplicate Pattern">
             <Copy className="w-3 h-3" />
           </button>
-          <button onClick={createPatternVariation} className="daw-toolbar-btn text-[10px]" title="Create Pattern Variation">
+          <button onClick={createPatternVariation} className="daw-toolbar-btn text-[10px] whitespace-nowrap" title="Create Pattern Variation">
             <Wand2 className="w-3 h-3 text-[#a855f7]" /> Var
+          </button>
+          <button
+            onClick={deleteActivePattern}
+            disabled={project.patterns.length <= 1}
+            className="daw-toolbar-btn text-[10px] text-[#f43f5e] disabled:opacity-35"
+            title="Delete Active Pattern"
+          >
+            <Trash2 className="w-3 h-3" />
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={pattern.stepCount}
-            onChange={(e) => setPatternStepCount(Number(e.target.value))}
-            className="bg-[#0e1015] border border-[#2a303d] rounded px-1 py-0.5 text-[10px] text-[#cfd4de]"
-            title="Step Count"
-          >
-            <option value={16}>16 Steps</option>
-            <option value={32}>32 Steps</option>
-            <option value={64}>64 Steps</option>
-          </select>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <select
+              value={pattern.stepCount}
+              onChange={(e) => setPatternStepCount(Number(e.target.value))}
+              className="bg-[#0e1015] border border-[#2a303d] rounded px-1.5 py-0.5 text-[10px] text-[#cfd4de]"
+              title="Step Count"
+            >
+              <option value={16}>16 Steps</option>
+              <option value={32}>32 Steps</option>
+              <option value={64}>64 Steps</option>
+            </select>
 
-          <label className="flex items-center gap-1 text-[10px] text-[#9aa2b1]">
-            Swing
-            <input
-              type="range"
-              min={0}
-              max={0.7}
-              step={0.02}
-              value={pattern.swing}
-              onChange={(e) => setPatternSwing(Number(e.target.value))}
-              className="w-14 accent-[#ff6b2b]"
-            />
-          </label>
+            <label className="flex items-center gap-1.5 text-[10px] text-[#9aa2b1] pr-1 whitespace-nowrap">
+              <span>Swing</span>
+              <input
+                type="range"
+                min={0}
+                max={0.7}
+                step={0.02}
+                value={pattern.swing}
+                onChange={(e) => setPatternSwing(Number(e.target.value))}
+                className="w-16 accent-[#ff6b2b] cursor-pointer"
+              />
+              <span className="text-[9px] font-mono text-[#cfd4de] w-7 tabular-nums">
+                {Math.round(pattern.swing * 100)}%
+              </span>
+            </label>
+          </div>
 
-          <button
-            draggable
-            onDragStart={(e) => e.dataTransfer.setData('application/x-sonora-pattern', pattern.id)}
-            onClick={() => addPatternToPlaylist(pattern.id, project.selectedTrackId || project.tracks[0].id, playheadBeat)}
-            className="daw-toolbar-btn text-[10px] text-[#10b981]"
-            title="Send Pattern to Playlist at Playhead (or drag into Playlist)"
-          >
-            <ArrowRightSquare className="w-3 h-3" /> To Playlist
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleSaveBeatMix}
+              disabled={savingBeat}
+              className="daw-toolbar-btn text-[10px] text-[#38bdf8] whitespace-nowrap disabled:opacity-50"
+              title="Save this pattern/beat mix and render its WAV audio version"
+            >
+              <Save className="w-3 h-3" /> {savingBeat ? 'Saving...' : 'Save Mix + WAV'}
+            </button>
+            <button
+              draggable
+              onDragStart={(e) => e.dataTransfer.setData('application/x-sonora-pattern', pattern.id)}
+              onClick={() => addPatternToPlaylist(pattern.id, project.selectedTrackId || project.tracks[0].id, playheadBeat)}
+              className="daw-toolbar-btn text-[10px] text-[#10b981] whitespace-nowrap"
+              title="Send Pattern to Playlist at Playhead (or drag into Playlist)"
+            >
+              <ArrowRightSquare className="w-3 h-3" /> To Playlist
+            </button>
+          </div>
         </div>
       </div>
 
@@ -213,7 +282,7 @@ export const ChannelRack: React.FC = () => {
               className={`px-2 py-1 flex items-center gap-2 ${isSelected ? 'bg-[#1b1f29]' : 'hover:bg-[#171b22]'}`}
             >
               {/* Controls */}
-              <div className="flex items-center gap-1 w-56 shrink-0">
+              <div className="flex items-center gap-1 w-52 shrink-0">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -280,6 +349,18 @@ export const ChannelRack: React.FC = () => {
                 >
                   <SlidersHorizontal className="w-3 h-3" />
                 </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteSequencerChannel(ch.id);
+                  }}
+                  disabled={pattern.channels.length <= 1}
+                  className="p-1 rounded bg-[#1f2430] hover:bg-[#3a1d24] text-[#656d7c] hover:text-[#f43f5e] disabled:opacity-30"
+                  title="Delete Channel Rack Row"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
               </div>
 
               {/* Step Grid */}
@@ -314,7 +395,7 @@ export const ChannelRack: React.FC = () => {
                             : '#1b1f28',
                         opacity: cell.active ? Math.max(0.45, cell.velocity / 127) : 1,
                       }}
-                      className={`w-6 h-7 rounded-sm border transition-transform cursor-pointer relative ${
+                      className={`w-5 h-6 rounded-sm border transition-transform cursor-pointer relative ${
                         isPlayhead ? 'ring-2 ring-white scale-105' : 'border-[#313847]'
                       }`}
                       title={`Step ${idx + 1} (Right-click / Shift-click for velocity, prob, flam, ratchet)`}
